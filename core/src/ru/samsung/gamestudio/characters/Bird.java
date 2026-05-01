@@ -5,11 +5,13 @@ import static ru.samsung.gamestudio.MyGdxGame.SCR_HEIGHT;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 
+import ru.samsung.gamestudio.screens.ScreenGame;
+
 public class Bird {
 
     int x, y;
     int width, height;
-
+    int lives;
     int speed;
     int jumpHeight;
     final int maxHeightOfJump = 100;
@@ -18,12 +20,14 @@ public class Bird {
     int frameCounter;
     Texture[] framesArray;
 
-    public Bird(int x, int y, int speed, int width, int height) {
+
+    public Bird(int x, int y, int speed, int width, int height, int lives) {
         this.x = x;
         this.y = y;
         this.speed = speed;
         this.width = width;
         this.height = height;
+        this.lives = lives;
         frameCounter = 0;
 
         framesArray = new Texture[]{
@@ -32,6 +36,21 @@ public class Bird {
                 new Texture("birdTiles/bird2.png"),
                 new Texture("birdTiles/bird1.png"),
         };
+    }
+
+    public boolean isDead(){
+        if (lives <= 0){
+            return true;
+        }
+        return false;
+    }
+
+    public void setLives(int lives) {
+        this.lives = lives;
+    }
+
+    public int getLives() {
+        return lives;
     }
 
     public void setY(int y) {

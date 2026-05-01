@@ -38,6 +38,18 @@ public class Tube {
 
         isPointReceived = false;
     }
+    public Tube(int tubeCount, int tubeIdx, int length){
+        random = new Random();
+
+        gapY = gapHeight / 2 + padding + length;
+        distanceBetweenTubes = (SCR_WIDTH + width) / (tubeCount - 1);
+        x = distanceBetweenTubes * tubeIdx + SCR_WIDTH;
+
+        textureUpperTube = new Texture("tubes/tube_flipped.png");
+        textureDownTube = new Texture("tubes/tube.png");
+
+        isPointReceived = false;
+    }
 
     public void draw(Batch batch) {
         batch.draw(textureUpperTube, x, gapY + gapHeight / 2, width, height);
