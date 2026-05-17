@@ -13,6 +13,8 @@ import ru.samsung.gamestudio.components.MovingBackground;
 import ru.samsung.gamestudio.MyGdxGame;
 import ru.samsung.gamestudio.components.PointCounter;
 import ru.samsung.gamestudio.characters.Tube;
+import ru.samsung.gamestudio.characters.UpgradeHeart;
+import java.util.ArrayList;
 
 public class ScreenGame implements Screen {
 
@@ -30,7 +32,7 @@ public class ScreenGame implements Screen {
     int tubeCount = 3;
     int heartCount = 3;
     Tube[] tubes;
-
+    ArrayList<UpgradeHeart> upgradeHearts;
     int gamePoints;
     boolean isGameOver;
     Texture[] hearts;
@@ -52,6 +54,8 @@ public class ScreenGame implements Screen {
         isGameOver = false;
         bird.setY(SCR_HEIGHT / 2);
         initTubes();
+        upgradeHearts = new ArrayList<>();
+        upgradeHearts.clear();
         initHearts();
     }
 
@@ -88,11 +92,36 @@ public class ScreenGame implements Screen {
                 isGameOver = bird.isDead();
                 System.out.println("hit" + bird.getLives());
                 flag = true;
-            } else if (tube.needAddPoint(bird)) {
-                gamePoints += 1;
-                tube.setPointReceived();
-                System.out.println(gamePoints);
+            } // Начисление очков
+            // Спавн сердца ДО пролета трубы
+            if (!tube.heartSpawned && tube.getX() < SCR_WIDTH - 300) {
+
+                tube.heartSpawned = true;
+
+                if (Math.random() < 0.5) {
+
+                    UpgradeHeart heart = new UpgradeHeart(
+                            tube.getX() + 100,
+                            tube.getGapY(),
+                            tube.getGapHeight()
+                    );
+
+                    upgradeHearts.add(heart);
+
+                    System.out.println("💜 HEART SPAWNED!");
+                }
             }
+
+            // Начисление очков
+            if (tube.needAddPoint(bird)) {
+
+                gamePoints += 1;
+
+                tube.setPointReceived();
+
+                System.out.println("POINT ADDED");
+            }
+
         }
 
         ScreenUtils.clear(1, 0, 0, 1);
@@ -103,6 +132,41 @@ public class ScreenGame implements Screen {
         background.draw(myGdxGame.batch);
         bird.draw(myGdxGame.batch);
         for (Tube tube : tubes) tube.draw(myGdxGame.batch);
+        // Отрисовка и проверка сбора улучшений
+        for (int i = 0; i < upgradeHearts.size(); i++) {
+            UpgradeHeart heart = upgradeHearts.get(i);
+
+            if (heart.isActive) {
+                heart.move();
+                heart.draw(myGdxGame.batch);
+
+                // Проверка сбора птицей
+                if (heart.isCollected(bird)) {
+                    // Полное лечение + 1 доп. жизнь
+                    // Лечение на 1 HP
+                    if (bird.getLives() < heartCount) {
+
+                        bird.setLives(bird.getLives() + 1);
+
+                        hearts[bird.getLives() - 1] = new Texture("hearts.png");
+
+                        System.out.println("HP RESTORED");
+                    }
+
+                    heart.deactivate();
+                    upgradeHearts.remove(i);
+
+                    System.out.println("Upgrade collected! Full heal +1 life");
+                    continue;
+                }
+
+                // Удаляем если улетел за экран
+                if (heart.isOffScreen()) {
+                    heart.dispose();
+                    upgradeHearts.remove(i--);
+                }
+            }
+        }
         pointCounter.draw(myGdxGame.batch, gamePoints);
         int hX = 0;
         for (Texture heart : hearts){
@@ -140,6 +204,10 @@ public class ScreenGame implements Screen {
         for (int i = 0; i < tubeCount; i++) {
             tubes[i].dispose();
         }
+        for (UpgradeHeart heart : upgradeHearts) {
+            heart.dispose();
+        }
+        upgradeHearts.clear();
     }
 
     void initTubes() {

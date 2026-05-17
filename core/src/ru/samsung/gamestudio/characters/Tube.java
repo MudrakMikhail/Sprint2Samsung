@@ -18,8 +18,8 @@ public class Tube {
     int x, gapY;
     int distanceBetweenTubes;
 
-    boolean isPointReceived;
-
+    public boolean isPointReceived;
+    public boolean heartSpawned;
     int speed = 10;
     final int width = 200;
     final int height = 700;
@@ -37,6 +37,7 @@ public class Tube {
         textureDownTube = new Texture("tubes/tube.png");
 
         isPointReceived = false;
+        heartSpawned = false;
     }
     public Tube(int tubeCount, int tubeIdx, int length){
         random = new Random();
@@ -49,6 +50,7 @@ public class Tube {
         textureDownTube = new Texture("tubes/tube.png");
 
         isPointReceived = false;
+        heartSpawned = false;
     }
 
     public void draw(Batch batch) {
@@ -60,6 +62,7 @@ public class Tube {
         x -= speed;
         if (x < -width) {
             isPointReceived = false;
+            heartSpawned = false;
             x = SCR_WIDTH + distanceBetweenTubes;
             gapY = gapHeight / 2 + padding + random.nextInt(SCR_HEIGHT - 2 * (padding + gapHeight / 2));
         }
@@ -88,5 +91,20 @@ public class Tube {
     public void dispose() {
         textureDownTube.dispose();
         textureUpperTube.dispose();
+    }
+    public boolean isPointReceived() {
+        return isPointReceived;
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getGapY() {
+        return gapY;
+    }
+
+    public int getGapHeight() {
+        return gapHeight;
     }
 }
